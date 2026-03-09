@@ -6,13 +6,15 @@ pluginManagement {
 rootProject.name = "oc2r-${minecraft_version}-${minecraft_sdk}"
 
 def substituteLocal(final directoryName, final libraryName) {
-    final def path = new File("../${directoryName}")
-    if (path.exists()) {
-        println("Found local [${directoryName}] project, substituting...")
-        includeBuild(path) {
-            dependencySubstitution {
-                substitute module(libraryName) using project(':')
-            }
+    final def path = new File("external/${directoryName}")
+    if (!path.exists()) {
+        throw new GradleException("Missing required submodule: external/${directoryName}. Initialize submodules before building.")
+    }
+
+    println("Found local [external/${directoryName}] project, substituting...")
+    includeBuild(path) {
+        dependencySubstitution {
+            substitute module(libraryName) using project(':')
         }
     }
 }

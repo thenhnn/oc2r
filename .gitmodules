@@ -1,0 +1,9 @@
+[submodule "external/ceres"]
+	path = external/ceres
+	url = https://github.com/thenhnn/ceres
+[submodule "external/sedna"]
+	path = external/sedna
+	url = https://github.com/thenhnn/sedna
+[submodule "external/minux"]
+	path = external/minux
+	url = https://github.com/thenhnn/minux

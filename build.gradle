@@ -83,9 +83,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = "utf-8"
 }
 
-final def hasGithubPackageCredentials =
-    (project.hasProperty("gpr.user") && project.hasProperty("gpr.key")) ||
-        (System.getenv("GITHUB_ACTOR") && System.getenv("GITHUB_TOKEN"))
+final def markdownManualJars = fileTree(dir: 'libs', include: ['*markdown*manual*.jar', '*MarkdownManual*.jar'])
 
 repositories {
     mavenCentral()
@@ -98,23 +96,6 @@ repositories {
         url = "https://maven.blamejared.com/"
     }
     maven { url = "https://maven.covers1624.net/" }
-    if (hasGithubPackageCredentials) {
-        final def GithubPackages = [
-            ["fnuecke/ceres", "li.cil.ceres"],
-            ["North-Western-Development/sedna", "li.cil.sedna"],
-            ["North-Western-Development/minux", "li.cil.sedna"]
-        ]
-        GithubPackages.each { final repo, final group ->
-            maven {
-                url = uri("https://maven.pkg.github.com/${repo}")
-                credentials {
-                    username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
-                    password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
-                }
-                content { includeGroup group }
-            }
-        }
-    }
     flatDir {
         dirs("libs")
     }
@@ -184,9 +165,9 @@ dependencies {
     additionalRuntimeClasspath 'li.cil.sedna:sedna-buildroot:0.0.64'
 
     implementation "curse.maven:architectury-api-${architectury_project_id}:${architectury_file_id}"
-    // TODO: Change back to curse.maven dependency once markdown manual 1.21.1 is pushed to curseforge
-    implementation "curse.maven:markdownmanual-${markdownmanual_project_id}:${markdownmanual_file_id}"
-    //implementation "markdownmanual:markdown_manual-1.21.1-neoforge"
+    if (markdownManualJars.isEmpty()) {
+        throw new GradleException("Missing MarkdownManual 1.21.1 jar in libs/. Build North-Western-Development/MarkdownManual and place the jar there.")
+    }
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-${minecraft_sdk}-api:${jei_version}"
@@ -337,4 +318,3 @@ idea {
 test {
     useJUnitPlatform()
 }
-
